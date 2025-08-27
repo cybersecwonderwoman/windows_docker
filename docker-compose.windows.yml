@@ -1,0 +1,76 @@
+# Docker Compose baseado no container dockurr/windows existente
+# Container ID: 46d607cb5bdc
+
+version: '3.8'
+
+services:
+  windows:
+    image: dockurr/windows:latest
+    container_name: windows
+    
+    # Configurações de rede
+    ports:
+      - "8006:8006"  # Porta principal (web interface)
+      - "3389:3389"  # RDP (se necessário)
+    
+    # Variáveis de ambiente
+    environment:
+      - VERSION=11
+      - RAM_SIZE=4G
+      - CPU_CORES=2
+      - DISK_SIZE=64G
+    
+    # Volumes
+    volumes:
+      - windows-data:/app/data
+      - windows-storage:/storage
+    
+    # Configurações de dispositivos
+    devices:
+      - /dev/kvm:/dev/kvm
+    
+    # Capacidades especiais
+    cap_add:
+      - CAP_NET_ADMIN
+    
+    # Configurações de recursos
+    # mem_limit: 4g  # Descomente se quiser limitar memória
+    # cpus: 2        # Descomente se quiser limitar CPUs
+    
+    # Configurações de rede
+    network_mode: bridge
+    
+    # Política de reinicialização
+    restart: "no"  # Altere para "unless-stopped" se quiser reinício automático
+    
+    # Timeout para parada
+    stop_grace_period: 120s
+    
+    # Configurações de entrada
+    stdin_open: true
+    tty: true
+    
+    # Configurações de segurança
+    security_opt:
+      - apparmor:docker-default
+    
+    # Configurações de cgroup
+    cgroup_parent: ""
+    
+    # Configurações de IPC
+    ipc: private
+    
+    # Configurações de namespace
+    pid: ""
+
+# Volumes nomeados
+volumes:
+  windows-data:
+    driver: local
+  windows-storage:
+    driver: local
+
+# Redes (usando a rede padrão bridge)
+networks:
+  default:
+    driver: bridge
